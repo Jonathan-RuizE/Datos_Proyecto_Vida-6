@@ -1,0 +1,31 @@
+version: "3.8"
+services:
+  mariadb:
+    image: mariadb:11
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: mi_db
+      MARIADB_USER: mi_usuario
+      MARIADB_PASSWORD: mi_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  api:
+    build: .
+    depends_on:
+      - mariadb
+    environment:
+      - DB_HOST=mariadb
+      - DB_PORT=3306
+      - DB_NAME=mi_db
+      - DB_USER=mi_usuario
+      - DB_PASS=mi_password
+    ports:
+      - "5000:5000"
+    command: ["dotnet", "Proyecto-main.dll"]
+
+volumes:
+  db_data:
